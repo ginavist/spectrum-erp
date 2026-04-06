@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Inter:wght@300;400;600;700&display=swap');
 
 :root {
+  color-scheme: dark;
   --primary-green: #006400;
   --accent-red: #FF0000;
   --background-dark: #0a0c0a;

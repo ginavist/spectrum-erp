@@ -33,6 +33,7 @@ export default function EditorialTile({ title, imagePath, description }: Editori
           src={imagePath} 
           alt={title} 
           fill 
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           style={{ objectFit: 'cover', transition: 'var(--transition-smooth)' }} 
           className="tile-image"
         />

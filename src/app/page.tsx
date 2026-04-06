@@ -17,6 +17,7 @@ export default function Home() {
             src="/assets/repairs.png" 
             alt="Workshop Diagnostics" 
             fill 
+            sizes="100vw"
             style={{ objectFit: 'cover', filter: 'brightness(0.35)' }} 
             priority
           />
@@ -201,7 +202,7 @@ export default function Home() {
           }}>
             <div className="glass-card" style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
               <div style={{ position: 'relative', width: '150px', height: '150px', borderRadius: '50%', overflow: 'hidden', border: '3px solid var(--primary-green)' }}>
-                <Image src="/assets/engineer.png" alt="Eng. Everight Manyere" fill style={{ objectFit: 'cover' }} />
+                <Image src="/assets/engineer.png" alt="Eng. Everight Manyere" fill sizes="150px" style={{ objectFit: 'cover' }} />
               </div>
               <div style={{ flex: 1 }}>
                 <div className="brand-font" style={{ color: 'var(--primary-green)', marginBottom: '0.5rem' }}>ENG. EVERIGHT MANYERE</div>
@@ -214,7 +215,7 @@ export default function Home() {
 
             <div className="glass-card" style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
               <div style={{ position: 'relative', width: '150px', height: '150px', borderRadius: '50%', overflow: 'hidden', border: '3px solid var(--primary-green)' }}>
-                <Image src="/assets/technician.png" alt="Atipaishe Manyere" fill style={{ objectFit: 'cover' }} />
+                <Image src="/assets/technician.png" alt="Atipaishe Manyere" fill sizes="150px" style={{ objectFit: 'cover' }} />
               </div>
               <div style={{ flex: 1 }}>
                 <div className="brand-font" style={{ color: 'var(--primary-green)', marginBottom: '0.5rem' }}>ATIPAISHE MANYERE</div>
