@@ -1,0 +1,192 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../src/generated/client"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SUPER_ADMIN       // Full financial/user oversight
+  LEAD_ENGINEER     // Quote approval, job assignment
+  TECHNICIAN        // Job updates, part photos
+  FRONT_DESK        // Onboarding, SOS, payments
+  INVENTORY_MANAGER // Stock reorder alerts
+  FINANCE           // IFRS Ledger & Audit Oversight
+  CUSTOMER          // Portal access
+}
+
+enum ClientType {
+  INDIVIDUAL
+  COMPANY
+}
+
+enum JobStatus {
+  PENDING
+  IN_PROGRESS
+  TESTING
+  READY
+  CLOSED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+}
+
+// --- IFRS ENUMS ---
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum DepreciationMethod {
+  STRAIGHT_LINE
+  DOUBLE_DECLINING
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password      String   @default("spectrum123") // Default for testing
+  name          String
+  phone         String?
+  address       String?
+  type          ClientType @default(INDIVIDUAL)
+  role          UserRole   @default(CUSTOMER)
+  contacts      Json?      // [{ name, role, phone }] for Companies
+  lifetimeValue Float      @default(0)
+  vehicles      Vehicle[]
+  jobCards      JobCard[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Vehicle {
+  vin               String    @id
+  make              String
+  model             String
+  year              Int
+  engineConfig      String?   // e.g., V8 Diesel, Inline-6
+  mileage           Int?      // Last known mileage
+  lastServiceDate   DateTime?
+  ownerId           String
+  owner             User      @relation(fields: [ownerId], references: [id])
+  jobCards          JobCard[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Employee {
+  id               String    @id @default(cuid())
+  name             String
+  email            String?
+  role             UserRole  @default(TECHNICIAN)
+  specialization   String
+  commissionRate   Float
+  status           String    @default("ACTIVE")
+  ledJobs          JobCard[] @relation("LeadMechanic")
+  assignedJobs     JobCard[] @relation("AssignedTechs")
+}
+
+// --- IFRS INVENTORY LAYER (IAS 2) ---
+model Inventory {
+  sku           String @id
+  name          String
+  brand         String
+  quantity      Int    @default(0)
+  reorderLevel  Int
+  lots          InventoryLot[]
+}
+
+model InventoryLot {
+  id            String    @id @default(cuid())
+  sku           String
+  inventory     Inventory @relation(fields: [sku], references: [sku])
+  quantity      Int       // Remaining quantity in this cost layer
+  originalQty   Int       // For audit history
+  unitCost      Float     // Purchase price for FIFO matching
+  purchaseDate  DateTime  @default(now())
+  expiryDate    DateTime?
+}
+
+// --- IFRS FIXED ASSETS (IAS 16) ---
+model FixedAsset {
+  id                String             @id @default(cuid())
+  name              String             // e.g., "Towing Truck #1"
+  purchaseDate      DateTime
+  purchasePrice     Float
+  salvageValue      Float
+  usefulLife        Int                // In years
+  depreciationMethod DepreciationMethod @default(STRAIGHT_LINE)
+  accumDepreciation Float              @default(0)
+  bookValue         Float
+  createdAt         DateTime           @default(now())
+}
+
+// --- IFRS GENERAL LEDGER (Double-Entry) ---
+model Account {
+  id            String            @id @default(cuid())
+  code          String            @unique // e.g., 1000 (Cash), 4000 (Revenue)
+  name          String
+  type          AccountType
+  balance       Float             @default(0)
+  lines         TransactionLine[]
+}
+
+model JournalEntry {
+  id            String            @id @default(cuid())
+  reference     String?           // External ref or Job ID
+  description   String
+  date          DateTime          @default(now())
+  lines         TransactionLine[]
+  postedBy      String?
+  source        String?           // e.g., "JOB_CARD_CLOSE", "INVENTORY_PURCHASE"
+}
+
+model TransactionLine {
+  id            String       @id @default(cuid())
+  journalId     String
+  journal       JournalEntry @relation(fields: [journalId], references: [id])
+  accountId     String
+  account       Account      @relation(fields: [accountId], references: [id])
+  debit         Float        @default(0)
+  credit        Float        @default(0)
+}
+
+model JobCard {
+  id              String    @id @default(cuid())
+  vehicleId       String
+  vehicle         Vehicle   @relation(fields: [vehicleId], references: [vin])
+  customerId      String?
+  customer        User?     @relation(fields: [customerId], references: [id])
+  assignedLeadId  String?
+  assignedLead    Employee? @relation("LeadMechanic", fields: [assignedLeadId], references: [id])
+  assignedTechs   Employee[] @relation("AssignedTechs")
+  status          JobStatus @default(PENDING)
+  primaryConcern  String?   // Intake symptom
+  requestedServices String[] // Routine, Mechanical, etc.
+  notes           String?
+  photos          String[]  // URLs to photo proof uploads
+  targetCompletion DateTime? // Workshop Timeline / Promise Date
+  quoteTerms      String?   // Job-specific terms & conditions
+  workshopFindings String?  // Dynamic technician findings / Transparency Report
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  invoice         Invoice?
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  jobId         String        @unique
+  jobCard       JobCard       @relation(fields: [jobId], references: [id])
+  amount        Float
+  status        PaymentStatus @default(UNPAID)
+  paymentDate   DateTime?
+  createdAt     DateTime      @default(now())
+}

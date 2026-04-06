@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# Prisma
+# We exclude the generated client because Netlify will generate it during its own build
+src/generated/
+
+# Environment
+.env*
+!.env.example
+
+# Netlify
+.netlify/
+
+# Local history/logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# System
+.DS_Store
+Thumbs.db
