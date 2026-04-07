@@ -162,8 +162,8 @@ h1, h2, h3, .brand-font {
 
 .whatsapp-float {
   position: fixed;
-  bottom: 2rem;
-  right: 8rem; /* Offset from SOS button which is at right: 2rem */
+  bottom: 7rem; /* Stacks vertically above SOS button */
+  right: 2.2rem; 
   background: var(--primary-green);
   color: black;
   width: 3.5rem;
