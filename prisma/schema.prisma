@@ -29,6 +29,7 @@ enum JobStatus {
   TESTING
   READY
   CLOSED
+  EMERGENCY_RECOVERY // New status for SOS requests
 }
 
 enum PaymentStatus {
@@ -176,6 +177,13 @@ model JobCard {
   targetCompletion DateTime? // Workshop Timeline / Promise Date
   quoteTerms      String?   // Job-specific terms & conditions
   workshopFindings String?  // Dynamic technician findings / Transparency Report
+  
+  // --- SOS / GEOGRAPHICAL DATA ---
+  isEmergency     Boolean   @default(false)
+  locationLat     Float?    // Latitude for breakdown tracking
+  locationLng     Float?    // Longitude for breakdown tracking
+  locationAccuracy Float?   // Accuracy in meters
+  
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   invoice         Invoice?

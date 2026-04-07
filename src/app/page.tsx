@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import EditorialTile from '@/components/customer/EditorialTile';
 import TestimonialCard from '@/components/customer/TestimonialCard';
+import SOSButton from '@/components/customer/SOSButton';
 
 export default function Home() {
   return (
@@ -95,29 +96,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* SOS PULSATING BUTTON */}
-        {/* SOS PULSATING BUTTON - FUNCTIONAL TRIGGER */}
-        <a 
-          href="https://wa.me/263778374596?text=🚨%20URGENT%20EMERGENCY%3A%20I%20have%20a%20vehicle%20breakdown%20and%20need%20immediate%20assistance.%20Please%20respond%20now." 
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-sos" 
-          style={{ 
-            position: 'fixed', 
-            bottom: '2rem', 
-            right: '2rem', 
-            zIndex: 9999, /* Boosted to avoid Netlify/Overlay blocks */
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            padding: '1.2rem 2.5rem',
-            textDecoration: 'none',
-            color: 'white'
-          }}
-        >
-          <span style={{ fontSize: '1.5rem' }}>🚨</span>
-          SOS BREAKDOWN & TOWING
-        </a>
+        <SOSButton />
       </header>
 
       {/* 2. THE TRUST FACTOR: EDITORIAL GRID */}
