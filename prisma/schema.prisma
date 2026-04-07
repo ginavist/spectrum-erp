@@ -187,6 +187,7 @@ model JobCard {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   invoice         Invoice?
+  galleryItem     GalleryItem?
 }
 
 model Invoice {
@@ -197,4 +198,33 @@ model Invoice {
   status        PaymentStatus @default(UNPAID)
   paymentDate   DateTime?
   createdAt     DateTime      @default(now())
+}
+
+// --- MARKETING & GALLERY LAYER ---
+
+model GalleryItem {
+  id            String    @id @default(cuid())
+  title         String
+  description   String
+  category      String    // e.g., "Land Rover", "Toyota", "V8 Specialists"
+  beforeImage   String?   // URL for transformation proof
+  afterImage    String    // Primary showcase image
+  jobCardId     String?   @unique
+  jobCard       JobCard?  @relation(fields: [jobCardId], references: [id])
+  specs         Json?     // { leadEngineer, partsUsed, timeToComplete }
+  socialPosts   SocialPost[]
+  isFeatured    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+}
+
+model SocialPost {
+  id            String      @id @default(cuid())
+  galleryId     String
+  galleryItem   GalleryItem @relation(fields: [galleryId], references: [id])
+  platform      String      // "INSTAGRAM", "FACEBOOK", "LINKEDIN"
+  status        String      // "PENDING", "POSTED", "FAILED"
+  caption       String?
+  postedAt      DateTime?
+  externalId    String?     // Link to the actual post ID from the platform API
+  createdAt     DateTime    @default(now())
 }
